@@ -108,6 +108,17 @@ const T = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
     // 빼기
     await p.evaluate(() => assignOne('구리 총회', ['2026-11-04'], '홍우람', 0, true, false)); await p.waitForTimeout(400);
     T('remove works', await p.evaluate(() => !DATA.assign.some(a => a.name === '홍우람')));
+    // 조기출근: '+ 조기출근' → 이름 넣기 → 데이터·날짜 카드·근무 일수에 따로 보임
+    await p.click('#ed-body [data-day="2026-11-04"] [data-aearly]'); await p.waitForTimeout(150);
+    { const ei = await p.$('#ed-body [data-day="2026-11-04"] .ad-row.early [data-aadd]');
+      T('early row opens', !!ei);
+      await ei.fill('오한솔'); await ei.press('Enter'); await p.waitForTimeout(500); }
+    T('early shift saved', await p.evaluate(() => DATA.assign.some(a => a.name === '오한솔' && a.shift === '조기' && a.event === '구리 총회')
+      && !!document.querySelector('#ed-body [data-day="2026-11-04"] .ad-row.early .ad-chip')));
+    T('early shown in day card', await p.evaluate(() => { selected = '2026-11-04'; renderDay(); return $('daypanel').textContent.includes('조기'); }));
+    T('early counted in stats', await p.evaluate(() => { renderStats(); return $('p-table').textContent.includes('조기'); }));
+    await p.evaluate(() => assignOne('구리 총회', ['2026-11-04'], '오한솔', 2, true, false)); await p.waitForTimeout(400);
+    T('early remove works', await p.evaluate(() => !DATA.assign.some(a => a.shift === '조기')));
     // 이전/다음, 탭, 목록으로
     T('prev/next buttons', await p.evaluate(() => { const o = ADM.evOrder; return o.length===2 && ($('ed-prev').disabled === (o.indexOf('구리 총회')===0)); }));
     await p.click('#ed-prev:not([disabled]), #ed-next:not([disabled])'); await p.waitForTimeout(150);

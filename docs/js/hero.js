@@ -33,7 +33,7 @@ function heroMember(me){
   const byEv = new Map(); pick.forEach(a=>{ (byEv.get(a.event) || byEv.set(a.event, []).get(a.event)).push(a.shift); });
   return head+[...byEv.entries()].map(([name, shs], i)=>{
     const ev = evMap.get(name) || {name};
-    const shifts = shs.sort((x,y)=>x==="주간"?-1:1).join(" · ")+' 근무';
+    const shifts = shs.sort((x,y)=>shOrd(x)-shOrd(y)).map(s=>s==="조기"?"조기출근":s).join(" · ")+' 근무';
     const mates = new Set(DATA.assign.filter(x=>x.event===name && x.date===day && x.name!==me).map(x=>x.name)).size;
     return '<div class="hcard">'+(i===0 ? rule(label, day===todayKey) : '')+
       '<b class="htitle">'+esc(ev.name)+'</b>'+
@@ -55,7 +55,7 @@ function heroAdmin(){
     : '<div class="halert ok"><span><strong>'+(m+1)+'월 행사 인원이 모두 채워졌어요</strong></span></div>';
   return heroDate(todayKey, '', true)+alert+
     '<div class="hcard admin"><div class="hlabel"><span>오늘 현장</span><i aria-hidden="true"></i></div>'+
-      '<b class="htitle">'+(t.length ? t.length+'명 · 행사 '+tEv.size+'개' : '오늘은 배정이 없어요')+'</b>'+
+      '<b class="htitle">'+(t.length ? new Set(t.map(a=>a.name)).size+'명 · 행사 '+tEv.size+'개' : '오늘은 배정이 없어요')+'</b>'+
       (t.length ? '<span class="hmeta">'+[...tEv].map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>' : '')+'</div>'+
     '<div class="hlabel"><span>'+(m+1)+'월</span><i aria-hidden="true"></i></div>'+
     '<div class="hkpis">'+

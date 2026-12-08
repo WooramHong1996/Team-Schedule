@@ -58,6 +58,7 @@ function admDayExtra(it){
   return '<div class="item '+e.cls+' jumpcard" data-jump="'+esc(e.name)+'" role="button" tabindex="0" title="행사 관리로 이동">'+
     '<span class="t full">'+esc(e.name)+'</span>'+
     needLine(selected, it)+
+    (it.early.length ? '<span class="k">조기</span><span class="v">'+names(it.early)+'</span>' : '')+
     '<span class="k">주간</span><span class="v">'+names(it.day)+'</span>'+
     '<span class="k">야간</span><span class="v">'+names(it.night)+'</span>'+
     // 야간 줄: 근무 시간이 적혀 있거나, 야간 예정인데 아직 아무도 안 들어갔을 때만

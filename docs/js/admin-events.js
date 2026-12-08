@@ -188,10 +188,12 @@ $("e-detail").addEventListener("click", e=>{
   const arm = e.target.closest("[data-arm]");
   if(arm){
     const [d, n, s] = JSON.parse(arm.dataset.arm);
-    if(!confirm(md(d)+" "+(s?"야간":"주간")+" "+n+" 님을 「"+name+"」에서 뺄까요?")) return;
+    if(!confirm(md(d)+" "+SH[s]+" "+n+" 님을 「"+name+"」에서 뺄까요?")) return;
     assignOne(name, [d], n, s, true, false); return;
   }
   const an = e.target.closest("[data-anight]");
+  const ae = e.target.closest("[data-aearly]");
+  if(ae){ (ADM.earlyOpen = ADM.earlyOpen || new Set()).add(ae.dataset.aearly); renderAssignBox($("ed-body"), name); return; }
   if(an){ (ADM.nightOpen = ADM.nightOpen || new Set()).add(an.dataset.anight); renderAssignBox($("ed-body"), name); return; }
   if(e.target.closest("[data-aall]")){ addFromInput($("ed-body").querySelector("#ad-all-n")); return; }
   if(e.target.closest("[data-esave]")){
@@ -238,26 +240,30 @@ function renderAssignBox(box, name){
   const ev = DATA.events.find(x=>x.name===name); if(!ev) return;
   box.dataset.mode = "assign"; box.hidden = false;
   const byDay = {};
-  DATA.assign.forEach(a=>{ if(a.event===name){ (byDay[a.date]=byDay[a.date]||{주간:[],야간:[]})[a.shift].push(a.name); } });
+  DATA.assign.forEach(a=>{ if(a.event===name){ (byDay[a.date]=byDay[a.date]||{조기:[],주간:[],야간:[]})[a.shift].push(a.name); } });
   const NHm = DATA.nightHours||{};
   const open = ADM.nightOpen || (ADM.nightOpen = new Set());
+  const openE = ADM.earlyOpen || (ADM.earlyOpen = new Set());
   const chip = (n,d,s) => '<button type="button" class="ad-chip" data-arm="'+esc(JSON.stringify([d,n,s]))+'" aria-label="'+esc(n)+' 빼기">'+esc(n)+(noCert.has(n)?' <span class="miss">미이수</span>':'')+'<span class="x" aria-hidden="true">×</span></button>';
-  const adder = (d,s) => '<span class="ad-add"><input list="memlist" placeholder="이름 추가" data-aadd="'+esc(JSON.stringify([d,s]))+'" aria-label="'+md(d)+' '+(s?'야간':'주간')+' 이름 추가" enterkeyhint="done"></span>';
+  const adder = (d,s) => '<span class="ad-add"><input list="memlist" placeholder="이름 추가" data-aadd="'+esc(JSON.stringify([d,s]))+'" aria-label="'+md(d)+' '+SH[s]+' 이름 추가" enterkeyhint="done"></span>';
   const days = datesBetween(ev.start, ev.end);
   box.innerHTML =
     '<div class="ad-all"><b>여러 날 한 번에</b> <input list="memlist" placeholder="이름" id="ad-all-n">'+
-      '<select id="ad-all-s"><option value="0">주간</option><option value="1">야간</option></select>'+
+      '<select id="ad-all-s"><option value="0">주간</option><option value="1">야간</option><option value="2">조기출근</option></select>'+
       '<span>'+md(days[0])+' ~ '+md(days[days.length-1])+' 전체에</span><button type="button" class="ad-more" data-aall>추가</button></div>'+
     days.map(d=>{
-      const g = byDay[d]||{주간:[],야간:[]}, key = d+'|'+name, planned = key in NHm, h = NHm[key];
+      const g = byDay[d]||{조기:[],주간:[],야간:[]}, key = d+'|'+name, planned = key in NHm, h = NHm[key];
       const showNight = planned || g.야간.length || open.has(key);
-      const it = {ev, day:g.주간, night:g.야간};
+      const showEarly = g.조기.length || openE.has(key);
+      const it = {ev, early:g.조기, day:g.주간, night:g.야간};
       return '<div class="ad-day'+(d===todayKey?' today':'')+'" data-day="'+d+'"><div class="ad-head">'+md(d)+' '+needLine(d, it)+'</div>'+
+        (showEarly ? '<div class="ad-row early"><span class="k">조기</span><span class="ad-names">'+g.조기.map(n=>chip(n,d,2)).join("")+adder(d,2)+'</span></div>' : '')+
         '<div class="ad-row"><span class="k">주간</span><span class="ad-names">'+g.주간.map(n=>chip(n,d,0)).join("")+adder(d,0)+'</span></div>'+
         (showNight
           ? '<div class="ad-row night"><span class="k">야간</span><span class="ad-names">'+g.야간.map(n=>chip(n,d,1)).join("")+adder(d,1)+
               (planned&&h?'<span class="count tight">'+h+'시간</span>':'')+'</span></div>'
-          : '<div><button type="button" class="ad-more" data-anight="'+esc(key)+'">+ 야간</button></div>')+
+          : '')+
+        (!showNight || !showEarly ? '<div class="ad-mores">'+(showEarly?'':'<button type="button" class="ad-more" data-aearly="'+esc(key)+'">+ 조기출근</button>')+(showNight?'':'<button type="button" class="ad-more" data-anight="'+esc(key)+'">+ 야간</button>')+'</div>' : '')+
       '</div>'; }).join("");
 }
 function assignOne(name, dates, person, shift, remove, overwrite){

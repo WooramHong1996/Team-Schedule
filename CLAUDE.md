@@ -16,6 +16,7 @@
 - `supabase/migrations/` 에 다음 번호로 파일 추가 → 적용. 기존 파일은 고치지 않음.
 - 함수 시그니처를 바꿀 땐 DROP 대신 새 이름(예: `my_schedule_v2`)으로 만들고 화면을 옮김.
 - 배정 저장은 `set_assignments` RPC(advisory lock, 한 번에 처리)로.
+- 근무 종류는 주간·야간·조기(조기출근, 2026-12-08 추가). 화면 데이터에선 번호 0=주간 1=야간 2=조기(`data.js` 의 `SH`), 보여 줄 순서는 `shOrd`(조기→주간→야간). 조기는 필요 인원 계산에 넣지 않음.
 
 ## 화면 바꿀 때
 - 빌드 없음. 일반 `<script>` 를 `index.html` 아래 순서대로 읽음(전역 공유). 새 파일은 그 순서에 맞춰 추가.
@@ -27,6 +28,6 @@
 - 로그인 없이 보기: `docs/preview.html?as=member|admin|new|guest&theme=dark&frame=phone`.
 
 ## 확인 · 올리기
-- `node tests/run.js docs` — 가짜 DB(`docs/preview/mock.js`)로 화면 테스트 63개. 전부 통과해야 함.
+- `node tests/run.js docs` — 가짜 DB(`docs/preview/mock.js`)로 화면 테스트 68개. 전부 통과해야 함.
 - 커밋 후 `main` 에 push 하면 1~2분 뒤 사이트 반영. 작업 브랜치 `setup/supabase-schema` 도 같이 맞춰 둠.
 - 사용자(홍우람)에게는 쉬운 한국어로, 개발 용어 대신 화면에서 보이는 말로 설명.

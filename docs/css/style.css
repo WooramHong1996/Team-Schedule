@@ -687,6 +687,14 @@ body.admin .short-dot{width:6px;height:6px;top:9px;right:8px}
 .ad-head > :first-child,.ad-head{font-family:var(--f-display)}
 .ad-head .needl{font-family:var(--f-ui)}
 .ad-chip,.ad-add input,.ad-add button,.ad-more{border-radius:4px}
+/* 조기출근: 금색 글자로 주간·야간과 구분 */
+.mysum:has(.stat:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+.mysum:has(.stat:nth-child(4)) .stat{padding-left:12px}
+.mysum:has(.stat:nth-child(4)) .stat:first-child{padding-left:0}
+.lsub .early{color:var(--gold);font-weight:700}
+.ebadge-x{font-size:.75rem;padding:1px 6px;border-radius:6px;border:1px solid var(--gold);color:var(--gold);font-weight:600;flex-shrink:0}
+.ad-row.early .k{color:var(--gold);font-weight:700}
+.ad-mores{display:flex;flex-wrap:wrap;gap:8px}
 /* 행사 자세히 보기 창: 선으로 나눈 줄 + 금색 소제목 */
 #evinfo{background:var(--bg);color:var(--fg);border-radius:4px}
 .eihead .sw{display:none}

@@ -3,11 +3,14 @@ let DATA = {updated:"", members:[], events:[], assign:[]};
 // 색은 행사 종류로만 구분합니다: 전시 = 파랑, 외부 = 주황, 그 외 = 초록
 const TYPE_CLS = {"전시":"c-blue","외부":"c-orange"};
 const TYPE_ORDER = ["전시","외부"];
+// 근무 종류: 배정 배열의 번호 0=주간 1=야간 2=조기출근. 보여 줄 때는 조기 → 주간 → 야간 순서
+const SH = ["주간","야간","조기"];
+const shOrd = s => ({"조기":0,"주간":1,"야간":2})[s] ?? 1;
 const clsFor = type => TYPE_CLS[String(type||"").trim()] || "c-green";
 let evMap = new Map(), noCert = new Set(), byDate = new Map();
 function setData(d){
-  // 배정은 [날짜, 이름, 0=주간/1=야간, 행사] 배열로 옵니다
-  d.assign = (d.assign||[]).map(a => Array.isArray(a) ? {date:a[0], name:a[1], shift:a[2]?"야간":"주간", event:a[3]} : a);
+  // 배정은 [날짜, 이름, 0=주간/1=야간/2=조기, 행사] 배열로 옵니다
+  d.assign = (d.assign||[]).map(a => Array.isArray(a) ? {date:a[0], name:a[1], shift:SH[a[2]]||"주간", event:a[3]} : a);
   DATA = d;
   evMap = new Map(DATA.events.map((e,i)=>[e.name,{...e,idx:i,cls:clsFor(e.type)}]));
   noCert = new Set([...DATA.members, ...(DATA.formerMembers||[])].filter(m=>!m.cert).map(m=>m.name));
@@ -22,12 +25,16 @@ function itemsFor(key){
   const list = [...names].map(n=>{
     const ev = evMap.get(n) || {name:n,idx:999,cls:clsFor(""),type:""};
     const rows = (byDate.get(key)||[]).filter(a=>a.event===n);
-    return {ev, day:rows.filter(a=>a.shift==="주간").map(a=>a.name), night:rows.filter(a=>a.shift==="야간").map(a=>a.name)};
+    const of = s => rows.filter(a=>a.shift===s).map(a=>a.name);
+    return {ev, early:of("조기"), day:of("주간"), night:of("야간")};
   });
   // 한 사람 보기: 그 사람의 주간과 야간을 따로 한 줄씩 (야간은 남색으로 구분)
   const out = [];
   if(person) list.forEach(it=>{
-    if(it.day.includes(person)) out.push({...it, mine:"주간"});
+    // 조기출근은 같은 행사 막대에 붙여서 (조기+주간이면 한 줄, 조기만이면 '조기' 줄)
+    const e = it.early.includes(person);
+    if(e && !it.day.includes(person)) out.push({...it, mine:"조기"});
+    if(it.day.includes(person)) out.push({...it, mine:"주간", alsoEarly:e});
     if(it.night.includes(person)) out.push({...it, mine:"야간", ev:{...it.ev, key:it.ev.name+"#야간", cls:"c-night"}});
   });
   else out.push(...list);
@@ -35,11 +42,11 @@ function itemsFor(key){
 }
 // 한 사람 보기: 그 사람이 들어간 행사만 보여 줍니다 ("" = 전체)
 let person = "";
-const myShift = it => it.mine || [it.day.includes(person)?"주간":"", it.night.includes(person)?"야간":""].filter(Boolean).join("·");
+const myShift = it => it.mine ? (it.alsoEarly?"조기·":"")+it.mine : [it.early.includes(person)?"조기":"", it.day.includes(person)?"주간":"", it.night.includes(person)?"야간":""].filter(Boolean).join("·");
 const kOf = it => it.ev.key || it.ev.name;   // 막대 줄 맞춤용: 같은 행사라도 야간은 따로
-const others = it => ({day:it.day.filter(n=>n!==person), night:it.night.filter(n=>n!==person)});
+const others = it => ({early:it.early.filter(n=>n!==person), day:it.day.filter(n=>n!==person), night:it.night.filter(n=>n!==person)});
 const who = arr => arr.map(n=> noCert.has(n) ? esc(n)+'<span class="miss">(미이수)</span>' : esc(n)).join(", ");
-const hasMiss = items => items.some(it=>[...it.day,...it.night].some(n=>noCert.has(n)));
+const hasMiss = items => items.some(it=>[...it.early,...it.day,...it.night].some(n=>noCert.has(n)));
 
 let now = new Date();
 let todayKey = iso(now);

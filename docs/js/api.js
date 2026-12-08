@@ -8,7 +8,7 @@
 (function () {
   const SUPABASE_URL = 'https://wnqssbtqbaisgtmpitve.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_0R29XxwnzFC93FrTeROjNA_EAhYGkbs';
-  const SHIFT = ['주간', '야간'];
+  const SHIFT = ['주간', '야간', '조기'];   // 0=주간 1=야간 2=조기출근
 
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
@@ -134,7 +134,7 @@
         name: e.name, type: e.type || '', start: e.start_date, end: e.end_date, place: e.place || '',
         manager: e.manager || '', contact: e.contact || '', memo: e.memo || '', notice: e.notice || '', needDay: e.need_day, needNight: e.need_night
       })),
-      assign: assigns.map(a => [a.work_date, mName.get(a.member_id), a.shift === '야간' ? 1 : 0, eName.get(a.event_id)]),
+      assign: assigns.map(a => [a.work_date, mName.get(a.member_id), Math.max(0, SHIFT.indexOf(a.shift)), eName.get(a.event_id)]),
       nightHours, needOv,
       linkRequests: reqs.map(r => ({ userId: r.user_id, nickname: r.display_name || '', claimed: r.claimed_name || '', avatar: r.avatar_url || '', at: r.requested_at }))
     };
@@ -152,7 +152,7 @@
       if (!members.has(r.member_name)) members.set(r.member_name, { name: r.member_name, cert: r.cert !== '없음' });
       if (!events.has(r.event_name)) events.set(r.event_name, { name: r.event_name, type: r.event_type || '', start: r.start_date, end: r.end_date, place: r.place || '',
         manager: r.manager || '', contact: r.contact || '', notice: r.notice || '' });
-      assign.push([r.work_date, r.member_name, r.shift === '야간' ? 1 : 0, r.event_name]);
+      assign.push([r.work_date, r.member_name, Math.max(0, SHIFT.indexOf(r.shift)), r.event_name]);
     });
     return { updated: stamp(), role: 'member', me: S.me ? S.me.name : '', members: [...members.values()], events: [...events.values()], assign };
   }
@@ -183,7 +183,7 @@
 
   /* ---------------- 관리자: 배정 ---------------- */
   async function adminSetAssign(p) {
-    const shift = SHIFT[Number(p.shift) ? 1 : 0];
+    const shift = SHIFT[Number(p.shift)] || '주간';
     const dates = (p.dates || []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
     const names = [...new Set((p.names || []).map(n => String(n).trim()).filter(Boolean))];
     const evName = String(p.event || '').trim(), only = String(p.onlyEvent || '').trim();

@@ -10,11 +10,11 @@ function showEventInfo(name){
   const myDates = Object.keys(mine).sort();
   const rows = myDates.map(d=>{
     const with_ = s => DATA.assign.filter(a=>a.event===name && a.date===d && a.shift===s && a.name!==me).map(a=>a.name);
-    const shifts = mine[d].sort((a,b)=>a==="주간"?-1:1);
+    const shifts = mine[d].sort((a,b)=>shOrd(a)-shOrd(b));
     const cls = d<todayKey ? " past" : d===todayKey ? " today" : "";
     return '<div class="eirow'+cls+'"><div class="eid">'+md(d)+(d===todayKey?' <span class="eitoday">오늘</span>':'')+'</div>'+
       shifts.map(s=>{ const w = with_(s);
-        return '<div class="eis"><span class="'+(s==="야간"?'nbadge':'dbadge')+'">'+s+'</span>'+
+        return '<div class="eis"><span class="'+(s==="야간"?'nbadge':s==="조기"?'ebadge-x':'dbadge')+'">'+(s==="조기"?"조기출근":s)+'</span>'+
           '<span class="eiw">'+(w.length ? '함께: '+w.map(n=>esc(n)+(noCert.has(n)?'<span class="miss">미이수</span>':'')).join(", ") : '혼자 근무')+'</span></div>'; }).join("")+
       '</div>'; }).join("");
 

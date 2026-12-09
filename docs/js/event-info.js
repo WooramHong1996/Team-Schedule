@@ -23,7 +23,7 @@ function showEventInfo(name){
     '<div class="eihead"><i class="sw '+clsFor(ev.type)+'"></i><h2 id="ei-title">'+esc(ev.name)+'</h2></div>'+
     '<div class="eimeta">'+esc(ev.type||"")+(ev.type?' · ':'')+md(ev.start)+(ev.end!==ev.start?' – '+md(ev.end):'')+' ('+days+'일)</div>'+
     '<dl class="eidl">'+
-      (ev.place ? '<dt>장소</dt><dd>'+esc(ev.place)+' <a class="eimap" href="https://map.naver.com/p/search/'+encodeURIComponent(ev.place)+'" target="_blank" rel="noopener">'+icon('map',14)+' 지도</a></dd>' : '')+
+      (ev.place ? '<dt>장소</dt><dd>'+esc(ev.place)+' '+mapLink(ev.place)+'<small class="mapwarn">'+icon('alert',13)+MAP_WARN+'</small></dd>' : '')+
       (ev.manager || ev.contact ? '<dt>담당</dt><dd>'+esc(ev.manager||"")+(hasTel ? ' <a class="eitel" href="'+esc(telHref(ev.contact))+'">'+icon('phone',14)+' '+esc(ev.contact)+'</a>' : (ev.contact?' '+esc(ev.contact):''))+'</dd>' : '')+
     '</dl>'+
     (ev.notice ? '<div class="einotice"><b>공지</b><p>'+esc(ev.notice)+'</p></div>' : '')+

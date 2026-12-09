@@ -707,6 +707,12 @@ body.admin .short-dot{width:6px;height:6px;top:9px;right:8px}
 #p-sum{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:720px){ #p-sum .kpi{padding-left:10px} #p-sum .kpi:first-child{padding-left:0} #p-sum .kpi b{font-size:1.5rem} }
 @media (prefers-reduced-motion:reduce){.pname .ico{transition:none}}
+/* 지도 링크 옆 확인 문구 */
+.mapwarn{display:flex;align-items:flex-start;gap:5px;margin-top:6px;font-size:.78rem;line-height:1.45;color:var(--muted)}
+.mapwarn .ico{flex-shrink:0;margin-top:2px;color:var(--warn)}
+.maprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-4px 0 4px}
+.maprow .mapwarn{margin-top:0}
+.maprow .eimap{margin-left:0}
 /* 조기출근: 금색 글자로 주간·야간과 구분 */
 .mysum:has(.stat:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 .mysum:has(.stat:nth-child(4)) .stat{padding-left:12px}

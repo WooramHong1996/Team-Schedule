@@ -152,6 +152,7 @@ function renderEventDetail(){
       '<div class="fgrid"><label class="frow"><span>장소</span><input data-f="place" value="'+v("place")+'"></label>'+
       '<label class="frow"><span>담당자</span><input data-f="manager" value="'+v("manager")+'"></label>'+
       '<label class="frow"><span>연락처</span><input data-f="contact" inputmode="tel" value="'+v("contact")+'"></label></div>'+
+      (ev.place?'<div class="maprow">'+mapLink(ev.place)+'<small class="mapwarn">'+icon('alert',13)+'저장된 장소 이름으로 찾은 결과예요. 위치가 맞는지 확인해 주세요.</small></div>':'')+
       '<div class="fgrid"><label class="frow"><span>필요 인원 · 주간 (하루 기본)</span><input type="number" min="0" data-f="needDay" value="'+v("needDay")+'"></label>'+
       '<label class="frow"><span>필요 인원 · 야간 (하루 기본)</span><input type="number" min="0" data-f="needNight" value="'+v("needNight")+'"></label></div>'+
       '<label class="frow"><span>팀원 공지 — 팀원 화면에 보여요 (집합 시간·복장·준비물 등)</span><textarea data-f="notice">'+v("notice")+'</textarea></label>'+

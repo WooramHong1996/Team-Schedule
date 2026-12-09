@@ -33,6 +33,10 @@ function datesBetween(a,b){
 const md = k => { const [yy,mo,dd]=k.split("-").map(Number); return mo+"/"+dd+" ("+DOW[new Date(yy,mo-1,dd).getDay()]+")"; };   // "11/7 (토)"
 const mdShort = k => Number(k.slice(5,7))+"/"+Number(k.slice(8,10));                                                                // "11/7"
 const mdhm = t => { const d = new Date(t); return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes()); }; // "11/7 09:05"
+// 장소 → 네이버 지도 검색 링크 (연동 아님: 장소 이름만 넘겨서 검색). 이름으로 찾는 거라 틀릴 수 있어 확인 문구를 같이 보여 줌
+const mapHref = place => "https://map.naver.com/p/search/"+encodeURIComponent(String(place||"").trim());
+const MAP_WARN = "지도는 장소 이름으로 찾은 결과라 틀릴 수 있어요. 출발 전에 공지·담당자에게 위치를 한 번 더 확인해 주세요.";
+const mapLink = place => '<a class="eimap" href="'+esc(mapHref(place))+'" target="_blank" rel="noopener" aria-label="'+esc(place)+' 네이버 지도에서 보기 (새 창)">'+icon('map',14)+' 지도</a>';
 const telHref = s => "tel:"+String(s||"").replace(/[^0-9+]/g,"");
 
 /* 아이콘: 이모지 대신 선 아이콘(SVG). 글자색을 따라가고, 화면 읽기에서는 숨김 */

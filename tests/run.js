@@ -84,6 +84,7 @@ const T = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
     { const t = await p.textContent('#ei-body');
       T('member event info opens', await p.evaluate(() => $('evinfo').open));
       T('info shows notice, manager, tel, my day + coworker', t.includes('06:30 B게이트') && t.includes('김담당') && t.includes('010-1234-5678') && t.includes('11/4') && t.includes('함께: 홍우람'));
+      T('member map link has check note', await p.evaluate(() => !!document.querySelector('#ei-body .eimap') && $('ei-body').querySelector('.mapwarn').textContent.includes('한 번 더 확인')));
       T('internal memo hidden from member', !t.includes('내부메모') && !(await p.evaluate(() => JSON.stringify(DATA).includes('내부메모')))); }
     await p.click('#ei-close'); await p.waitForTimeout(100);
     T('info closes', await p.evaluate(() => !$('evinfo').open));
@@ -118,6 +119,7 @@ const T = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
     T('early shown in day card', await p.evaluate(() => { selected = '2026-11-04'; renderDay(); return $('daypanel').textContent.includes('조기'); }));
     T('early counted in stats', await p.evaluate(() => { view = new Date(2026, 10, 1); ADM.statOpen = '오한솔'; renderStats(); return $('p-table').querySelector('.pdet').textContent.includes('조기'); }));
     await p.evaluate(() => assignOne('구리 총회', ['2026-11-04'], '오한솔', 2, true, false)); await p.waitForTimeout(400);
+    T('admin day card has map link + check note', await p.evaluate(() => { selected = '2026-11-04'; renderDay(); const a = document.querySelector('#daypanel .eimap'); return !!a && a.href.startsWith('https://map.naver.com/') && !!document.querySelector('#daypanel .mapwarn'); }));
     T('early remove works', await p.evaluate(() => !DATA.assign.some(a => a.shift === '조기')));
     // 이전/다음, 탭, 목록으로
     T('prev/next buttons', await p.evaluate(() => { const o = ADM.evOrder; return o.length===2 && ($('ed-prev').disabled === (o.indexOf('구리 총회')===0)); }));

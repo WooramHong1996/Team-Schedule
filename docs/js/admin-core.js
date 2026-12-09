@@ -63,7 +63,7 @@ function admDayExtra(it){
     '<span class="k">야간</span><span class="v">'+names(it.night)+'</span>'+
     // 야간 줄: 근무 시간이 적혀 있거나, 야간 예정인데 아직 아무도 안 들어갔을 때만
     ((h || (planned && !it.night.length)) ? '<span class="nh">'+(planned?'야간 예정':'야간')+(h?' · <b>'+h+'시간</b>':'')+(planned&&!it.night.length?' · <span class="miss">미배정</span>':'')+'</span>' : '')+
-    (e.place?'<span class="k">장소</span><span class="v">'+esc(e.place)+'</span>':'')+
+    (e.place?'<span class="k">장소</span><span class="v">'+esc(e.place)+' '+mapLink(e.place)+'<small class="mapwarn">'+icon('alert',13)+MAP_WARN+'</small></span>':'')+
     (e.manager||e.contact?'<span class="k">담당</span><span class="v">'+esc(e.manager||"")+(e.contact?' · <a class="eitel" href="'+esc(telHref(e.contact))+'">'+esc(e.contact)+'</a>':'')+'</span>':'')+
     (e.memo?'<span class="k">메모</span><span class="v memo">'+esc(e.memo)+'</span>':'')+'</div>';
 }

@@ -116,7 +116,7 @@ const T = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
     T('early shift saved', await p.evaluate(() => DATA.assign.some(a => a.name === '오한솔' && a.shift === '조기' && a.event === '구리 총회')
       && !!document.querySelector('#ed-body [data-day="2026-11-04"] .ad-row.early .ad-chip')));
     T('early shown in day card', await p.evaluate(() => { selected = '2026-11-04'; renderDay(); return $('daypanel').textContent.includes('조기'); }));
-    T('early counted in stats', await p.evaluate(() => { renderStats(); return $('p-table').textContent.includes('조기'); }));
+    T('early counted in stats', await p.evaluate(() => { view = new Date(2026, 10, 1); ADM.statOpen = '오한솔'; renderStats(); return $('p-table').querySelector('.pdet').textContent.includes('조기'); }));
     await p.evaluate(() => assignOne('구리 총회', ['2026-11-04'], '오한솔', 2, true, false)); await p.waitForTimeout(400);
     T('early remove works', await p.evaluate(() => !DATA.assign.some(a => a.shift === '조기')));
     // 이전/다음, 탭, 목록으로
@@ -187,8 +187,14 @@ const T = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
     T('stats table renders', (await p.textContent('#p-table')).includes('합계'));
     T('stats counts work days', await p.evaluate(() => [...document.querySelectorAll('#p-table tbody tr')].every(tr => {
       const n = tr.cells[0].firstChild.textContent.trim(), mine = DATA.assign.filter(a => a.name === n && a.date.startsWith('2026-11'));
-      return tr.cells[1].textContent === new Set(mine.map(a => a.date)).size + '일' && tr.cells[2].textContent === mine.filter(a => a.shift !== '야간').length + '회'
-        && tr.cells[3].textContent === mine.filter(a => a.shift === '야간').length + '회'; })));
+      const ty = t => mine.filter(a => (evMap.get(a.event)||{}).type === t).length + '회';
+      return tr.cells[1].textContent === new Set(mine.map(a => a.date)).size + '일' && tr.cells[2].textContent === ty('전시') && tr.cells[3].textContent === ty('외부'); })));
+    { const nm = await p.evaluate(() => document.querySelector('#p-table [data-pstat]').dataset.pstat);
+      await p.click('#p-table [data-pstat]'); await p.waitForTimeout(150);
+      T('stats row opens detail by type', await p.evaluate(n => { const d = document.querySelector('#p-table .pdet'); const evs = [...new Set(DATA.assign.filter(a => a.name === n && a.date.startsWith('2026-11')).map(a => a.event))];
+        return !!d && evs.every(ev => d.textContent.includes(ev)) && document.querySelector('[data-pstat]').getAttribute('aria-expanded') === 'true'; }, nm));
+      await p.click('#p-table [data-pstat]'); await p.waitForTimeout(150);
+      T('stats row closes again', await p.evaluate(() => !document.querySelector('#p-table .pdet'))); }
     T('no wage anywhere in admin screens', await p.evaluate(() => { const t = ['adm-people','adm-members','adm-events','daypanel'].map(id=>document.getElementById(id).textContent).join(' ');
       return !/일당|급여|시급|월급|마감|[0-9],[0-9]{3}원/.test(t) && !document.querySelector('[data-xlsx],[data-close],[data-rate],#p-close'); }));
     T('api has no pay functions', await p.evaluate(() => !api.closeMonth && !api.reopenMonth && !api.adminSetRates));

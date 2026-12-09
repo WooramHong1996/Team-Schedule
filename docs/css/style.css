@@ -687,6 +687,26 @@ body.admin .short-dot{width:6px;height:6px;top:9px;right:8px}
 .ad-head > :first-child,.ad-head{font-family:var(--f-display)}
 .ad-head .needl{font-family:var(--f-ui)}
 .ad-chip,.ad-add input,.ad-add button,.ad-more{border-radius:4px}
+/* 근무 일수: 이름을 누르면 아래로 펼쳐지는 행사별 근무 (종류별로 묶음) */
+.ptable th .sw{margin-right:5px;vertical-align:0}
+.pname{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--fg);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.pname .ico{color:var(--muted);transition:transform .15s}
+.pname[aria-expanded="true"] .ico{transform:rotate(180deg)}
+.pname:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.ptable tr.open td{border-bottom-color:transparent}
+.ptable tr.pdet td{padding:0 4px 16px;background:transparent}
+.pd{display:flex;flex-direction:column;gap:14px;font-size:.85rem}
+.pd-shs{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted)}
+.pd-shs b{color:var(--fg);font-family:var(--f-display)}
+.pd-h{display:flex;align-items:center;gap:6px;font-weight:700;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.pd-h b{margin-left:auto;font-family:var(--f-display)}
+.pd-ev{display:flex;flex-direction:column;gap:2px;padding:8px 0 0 16px}
+.pd-ev > b{font-weight:600}
+.pd-ev > span{display:flex;flex-wrap:wrap;gap:0 12px;color:var(--muted);font-size:.8rem;line-height:1.7}
+.pd-ev i{font-style:normal;white-space:nowrap}
+#p-sum{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){ #p-sum .kpi{padding-left:10px} #p-sum .kpi:first-child{padding-left:0} #p-sum .kpi b{font-size:1.5rem} }
+@media (prefers-reduced-motion:reduce){.pname .ico{transition:none}}
 /* 조기출근: 금색 글자로 주간·야간과 구분 */
 .mysum:has(.stat:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
 .mysum:has(.stat:nth-child(4)) .stat{padding-left:12px}

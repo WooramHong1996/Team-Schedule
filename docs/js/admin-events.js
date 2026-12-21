@@ -168,11 +168,12 @@ function renderEventDetail(){
     '<h3>야간 날짜</h3><p class="foot tight">야간이 있는 날만 체크 · 근무 시간은 적고 싶을 때만</p>'+
     '<div class="nights">'+nightRowsHTML(ev.start, ev.end, nightsOf(name))+'</div>'+
     '<div class="actions"><button type="button" class="btn" data-nsave>야간 날짜 저장</button></div>'+
-    '<h3>날짜별 필요 인원</h3><p class="foot tight">비워 두면 기본(주간 '+(ev.needDay??"-")+' · 야간 '+(ev.needNight??"-")+')을 써요. 그날만 다르면 숫자를 적으세요.</p>'+
-    '<div class="nights">'+datesBetween(ev.start, ev.end).map(d=>{ const o = ov[d+"|"+name]||[null,null];
+    '<h3>날짜별 필요 인원</h3><p class="foot tight">비워 두면 기본(주간 '+(ev.needDay??"-")+' · 야간 '+(ev.needNight??"-")+')을 써요. 그날만 다르면 숫자를 적으세요. 우리 팀이 안 들어가는 날은 <b>근무 없음</b>을 체크하면 달력에서 그날이 빠져요.</p>'+
+    '<div class="nights">'+datesBetween(ev.start, ev.end).map(d=>{ const o = ov[d+"|"+name]||[null,null], off = o[0]===0 && o[1]===0, dis = off?' disabled':'';
       return '<div class="nrow need"><span>'+md(d)+'</span>'+
-        '<input type="number" min="0" data-nd="'+d+'" placeholder="주간 '+(ev.needDay??"-")+'" value="'+(o[0]??"")+'" aria-label="'+md(d)+' 주간 필요">'+
-        '<input type="number" min="0" data-nn="'+d+'" placeholder="야간 '+(ev.needNight??"-")+'" value="'+(o[1]??"")+'" aria-label="'+md(d)+' 야간 필요"></div>'; }).join("")+'</div>'+
+        '<label class="offchk"><input type="checkbox" data-off="'+d+'"'+(off?' checked':'')+'>근무 없음</label>'+
+        '<input type="number" min="0" data-nd="'+d+'" placeholder="주간 '+(ev.needDay??"-")+'" value="'+(o[0]??"")+'" aria-label="'+md(d)+' 주간 필요"'+dis+'>'+
+        '<input type="number" min="0" data-nn="'+d+'" placeholder="야간 '+(ev.needNight??"-")+'" value="'+(o[1]??"")+'" aria-label="'+md(d)+' 야간 필요"'+dis+'></div>'; }).join("")+'</div>'+
     '<div class="actions"><button type="button" class="btn" data-ndsave>날짜별 인원 저장</button></div>';
 }
 $("ed-back").addEventListener("click", closeEvent);
@@ -182,6 +183,9 @@ document.querySelector(".edtabs").addEventListener("click", e=>{ const b = e.tar
 $("e-list").addEventListener("click", e=>{ const r = e.target.closest("[data-open]"); if(r) openEvent(r.dataset.open); });
 $("e-list").addEventListener("keydown", e=>{ if(e.key!=="Enter") return; const r = e.target.closest("[data-open]"); if(r){ e.preventDefault(); openEvent(r.dataset.open); } });
 
+// '근무 없음' 체크 → 그날 주간 0 · 야간 0 (저장하면 달력에서 그날이 빠짐), 풀면 비움(기본값)
+$("e-detail").addEventListener("change", e=>{ const c=e.target.closest("input[data-off]"); if(!c) return;
+  const row=c.closest(".nrow"); row.querySelectorAll("[data-nd],[data-nn]").forEach(x=>{ x.value = c.checked ? "0" : ""; x.disabled = c.checked; }); });
 $("e-detail").addEventListener("change", e=>{ const c=e.target.closest("input[data-d]"); if(!c) return;
   const box=c.closest(".nedit"), h=box.querySelector('[data-h="'+c.dataset.d+'"]'); h.disabled=!c.checked; if(c.checked) h.focus(); });
 $("e-detail").addEventListener("click", e=>{
@@ -257,7 +261,8 @@ function renderAssignBox(box, name){
       const showNight = planned || g.야간.length || open.has(key);
       const showEarly = g.조기.length || openE.has(key);
       const it = {ev, early:g.조기, day:g.주간, night:g.야간};
-      return '<div class="ad-day'+(d===todayKey?' today':'')+'" data-day="'+d+'"><div class="ad-head">'+md(d)+' '+needLine(d, it)+'</div>'+
+      const off = isOffDay(d, name) && !g.조기.length && !g.주간.length && !g.야간.length;
+      return '<div class="ad-day'+(d===todayKey?' today':'')+(off?' off':'')+'" data-day="'+d+'"><div class="ad-head">'+md(d)+' '+(off?'<span class="offtag">근무 없음</span>':needLine(d, it))+'</div>'+
         (showEarly ? '<div class="ad-row early"><span class="k">조기</span><span class="ad-names">'+g.조기.map(n=>chip(n,d,2)).join("")+adder(d,2)+'</span></div>' : '')+
         '<div class="ad-row"><span class="k">주간</span><span class="ad-names">'+g.주간.map(n=>chip(n,d,0)).join("")+adder(d,0)+'</span></div>'+
         (showNight

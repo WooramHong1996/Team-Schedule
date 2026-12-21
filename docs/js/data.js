@@ -18,9 +18,11 @@ function setData(d){
   DATA.assign.forEach(a=>{ if(!byDate.has(a.date)) byDate.set(a.date,[]); byDate.get(a.date).push(a); });
 }
 
+// 행사 기간 중 우리 팀이 안 들어가는 날: 날짜별 필요 인원이 주간 0 · 야간 0 으로 적힌 날 (배정이 없으면 달력에서 뺌)
+const isOffDay = (key, name) => { const o = (DATA.needOv||{})[key+"|"+name]; return !!o && o[0]===0 && o[1]===0; };
 function itemsFor(key){
   const names = new Set();
-  DATA.events.forEach(e=>{ if(e.start<=key && key<=e.end) names.add(e.name); });
+  DATA.events.forEach(e=>{ if(e.start<=key && key<=e.end && !isOffDay(key, e.name)) names.add(e.name); });
   (byDate.get(key)||[]).forEach(a=>names.add(a.event));
   const list = [...names].map(n=>{
     const ev = evMap.get(n) || {name:n,idx:999,cls:clsFor(""),type:""};

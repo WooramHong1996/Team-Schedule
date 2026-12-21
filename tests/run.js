@@ -120,6 +120,15 @@ const T = (name, ok) => { console.log((ok ? 'PASS ' : 'FAIL ') + name); if (!ok)
     T('early counted in stats', await p.evaluate(() => { view = new Date(2026, 10, 1); ADM.statOpen = '오한솔'; renderStats(); return $('p-table').querySelector('.pdet').textContent.includes('조기'); }));
     await p.evaluate(() => assignOne('구리 총회', ['2026-11-04'], '오한솔', 2, true, false)); await p.waitForTimeout(400);
     T('admin day card has map link + check note', await p.evaluate(() => { selected = '2026-11-04'; renderDay(); const a = document.querySelector('#daypanel .eimap'); return !!a && a.href.startsWith('https://map.naver.com/') && !!document.querySelector('#daypanel .mapwarn'); }));
+    // 근무 없음: 날짜별 필요 인원 탭에서 체크 → 그날 달력에서 행사가 빠짐 (배정 없는 날만)
+    { const offD = await p.evaluate(() => { for (const ev of DATA.events) { const d = datesBetween(ev.start, ev.end).find(d => !DATA.assign.some(a => a.date === d && a.event === ev.name));
+        if (d) { openEvent(ev.name, {tab: 'extra'}); return d; } } });
+      await p.waitForTimeout(150);
+      T('off-day checkbox exists', !!offD && !!(await p.$('#ed-body [data-off="'+offD+'"]')));
+      await p.check('#ed-body [data-off="'+offD+'"]'); await p.click('#ed-body [data-ndsave]'); await p.waitForTimeout(500);
+      T('off day hidden from calendar', await p.evaluate(d => isOffDay(d, ADM.evOpen) && !itemsFor(d).some(it => it.ev.name === ADM.evOpen), offD));
+      T('off day not short', await p.evaluate(d => !dayShort(d, itemsFor(d)), offD)); }
+    await p.evaluate(() => openEvent('구리 총회', {tab: 'assign'})); await p.waitForTimeout(150);
     T('early remove works', await p.evaluate(() => !DATA.assign.some(a => a.shift === '조기')));
     // 이전/다음, 탭, 목록으로
     T('prev/next buttons', await p.evaluate(() => { const o = ADM.evOrder; return o.length===2 && ($('ed-prev').disabled === (o.indexOf('구리 총회')===0)); }));
